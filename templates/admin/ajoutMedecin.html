@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter Médecin | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body class="bg-light">
+    <div style="display: grid; grid-template-columns: 280px 1fr; min-height: 100vh;">
+        <!-- Sidebar -->
+        {% include 'admin/sidebarAdmin.html' %}
+
+        <!-- Main Content -->
+        <main style="padding: 2.5rem;">
+            <header style="margin-bottom: 3rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                    Nouveau Médecin
+                </h1>
+                <p style="color: var(--text-muted);">Enregistrement d'un nouveau praticien dans l'équipe.</p>
+            </header>
+
+            <div class="auth-card" style="max-width: 800px; margin: 0;">
+                <div class="card-premium">
+                    <form action="{{ url_for('admin.ajoutMedecin') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Prénom</label>
+                                <input type="text" name="prenomMedecin" class="form-input-premium"
+                                    placeholder="ex: Jean" required>
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Nom</label>
+                                <input type="text" name="nomMedecin" class="form-input-premium" placeholder="ex: Dupont"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Email
+                                    Professionnel</label>
+                                <input type="email" name="emailMedecin" class="form-input-premium"
+                                    placeholder="jean.dupont@sante.fr" required>
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Mot de passe
+                                    provisoire</label>
+                                <input type="password" name="mdpMedecin" class="form-input-premium"
+                                    placeholder="••••••••" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Téléphone</label>
+                            <input type="text" name="telMedecin" class="form-input-premium"
+                                placeholder="+221 .. ... .. .." required>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Spécialité</label>
+                            <select name="specialiteMedecin" class="form-input-premium" required>
+                                <option value="Généraliste">Généraliste</option>
+                                <option value="Cardiologue">Cardiologue</option>
+                                <option value="Dermatologue">Dermatologue</option>
+                                <option value="Pédiatre">Pédiatre</option>
+                                <option value="Gynécologue">Gynécologue</option>
+                                <option value="Ophtalmologue">Ophtalmologue</option>
+                                <option value="ORL">ORL (Oto-Rhino-Laryngologiste)</option>
+                                <option value="Neurologue">Neurologue</option>
+                                <option value="Psychiatre">Psychiatre</option>
+                                <option value="Radiologue">Radiologue</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Adresse</label>
+                            <textarea name="adresseMedecin" class="form-input-premium" style="min-height: 80px;"
+                                placeholder="Adresse complète..."></textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="submit" class="btn-premium btn-primary-premium"
+                                style="background: var(--primary); color: white; flex: 2; justify-content: center;">
+                                <i class="bi bi-person-check-fill"></i> Créer le compte médecin
+                            </button>
+                            <a href="{{ url_for('admin.liste_medecins') }}" class="btn-premium btn-outline-premium"
+                                style="flex: 1; justify-content: center;">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

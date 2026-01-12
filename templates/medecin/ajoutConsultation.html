@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle Consultation | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body class="bg-light">
+    <div style="display: grid; grid-template-columns: 280px 1fr; min-height: 100vh;">
+        <!-- Sidebar -->
+        {% include 'medecin/sidebarMedecin.html' %}
+
+        <!-- Main Content -->
+        <main style="padding: 2.5rem;">
+            <header style="margin-bottom: 3rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                    Nouvelle Consultation
+                </h1>
+                <p style="color: var(--text-muted);">
+                    {% if patient %}
+                    Enregistrement pour <strong>{{ patient.prenom }} {{ patient.nom }}</strong>
+                    {% else %}
+                    Saisie des informations de consultation
+                    {% endif %}
+                </p>
+            </header>
+
+            <div class="auth-card" style="max-width: 700px; margin: 0;">
+                <div class="card-premium">
+                    <form action="{{ url_for('medecin.ajouter_consultation') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Patient</label>
+                                {% if patient %}
+                                <input type="text" class="form-input-premium"
+                                    value="{{ patient.prenom }} {{ patient.nom }}" readonly
+                                    style="background: #f1f5f9;">
+                                <input type="hidden" name="patient_id" value="{{ patient.id }}">
+                                {% else %}
+                                <input type="number" name="patient_id" class="form-input-premium"
+                                    placeholder="ID du patient (ex: 1)" required>
+                                {% endif %}
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Date</label>
+                                <input type="date" name="date" class="form-input-premium" value="{{ today_str }}"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="form-group-premium" style="position: relative;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Symptômes</label>
+                            <textarea id="symptomes" name="symptomes" class="form-input-premium"
+                                style="min-height: 80px;" placeholder="Décrivez les symptômes rapportés..."
+                                required></textarea>
+
+                            <!-- Sante AI Suggestion Box -->
+                            <div id="ai-suggestion"
+                                style="display: none; position: absolute; right: 0; bottom: -45px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 8px 15px; border-radius: 12px; font-size: 0.85rem; color: #1e40af; z-index: 10; width: 100%; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">
+                                <i class="bi bi-robot"></i> <strong>Sante AI :</strong> Diagnostic suggéré ? <span
+                                    id="suggestion-text"
+                                    style="font-weight: 700; text-decoration: underline; cursor: pointer;">...</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Diagnostic</label>
+                            <textarea id="diagnostic" name="diagnostic" class="form-input-premium"
+                                style="min-height: 80px;" placeholder="Saisissez votre diagnostic..."></textarea>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Prescription</label>
+                            <textarea name="prescription" class="form-input-premium" style="min-height: 80px;"
+                                placeholder="Ordonnance et recommandations..."></textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 3.5rem;">
+                            <button type="submit" class="btn-premium btn-primary-premium"
+                                style="background: var(--primary); color: white; flex: 2; justify-content: center;">
+                                <i class="bi bi-check-lg"></i> Enregistrer la Consultation
+                            </button>
+                            <a href="{{ url_for('medecin.liste_patients') }}" class="btn-premium btn-outline-premium"
+                                style="flex: 1; justify-content: center;">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const suggestions = {
+            'fievre': 'Grippe ou Paludisme',
+            'toux': 'Bronchite ou Infection respiratoire',
+            'tete': 'Migraine ou Hypertension',
+            'ventre': 'Gastro-entérite',
+            'dos': 'Lombalgie',
+            'gorge': 'Angine',
+            'fatigue': 'Anémie ou Stress'
+        };
+
+        const symptomsInput = document.getElementById('symptomes');
+        const diagnosticInput = document.getElementById('diagnostic');
+        const suggestionBox = document.getElementById('ai-suggestion');
+        const suggestionText = document.getElementById('suggestion-text');
+
+        symptomsInput.addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            let found = false;
+
+            for (const [kw, diag] of Object.entries(suggestions)) {
+                if (val.includes(kw)) {
+                    suggestionText.textContent = diag;
+                    suggestionBox.style.display = 'block';
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) suggestionBox.style.display = 'none';
+        });
+
+        suggestionText.addEventListener('click', () => {
+            diagnosticInput.value = suggestionText.textContent;
+            suggestionBox.style.display = 'none';
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Patients</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 220px;
+            background-color: #fff;
+            border-right: 1px solid #dee2e6;
+            padding: 20px;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 20px;
+        }
+
+        /* Boutons hover : vert foncé */
+        .btn-success:hover,
+        .btn-info:hover,
+        .btn-primary:hover {
+            background-color: rgb(33, 107, 33);
+            border-color: rgb(0, 128, 0);
+            color: #fff;
+        }
+
+        /* En-tête du tableau : vert principal */
+        .table thead th {
+            background-color: rgb(0, 128, 0) !important;
+            color: #f0f3f7 !important;
+        }
+
+        /* Bouton dossier patient : vert principal */
+        .btn-info {
+            background-color: rgb(0, 128, 0) !important;
+            border-color: rgb(0, 128, 0) !important;
+            color: white !important;
+            font-weight: 500;
+        }
+
+        .btn-info:hover,
+        .btn-info:focus,
+        .btn-info:active {
+            background-color: rgb(33, 107, 33) !important; /* cohérent avec hover */
+            border-color: rgb(0, 128, 0) !important;
+            color: #fff !important;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    
+    <div class="col-md-2 sidebar">
+        {% include 'medecin/sidebarMedecin.html' %}
+    </div>
+
+    <div class="col-md-10 main-content">
+        <p>Bienvenue,  {{ nom_medecin }} !</p>
+        <p>Email connecté : {{ email }}</p>
+        <h2 class="mb-4">Liste des Patients 🩺</h2>
+
+        <form class="d-flex mb-4">
+            <input class="form-control me-2" type="search" name="query" placeholder="Rechercher un patient...">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search"></i> Rechercher
+            </button>
+        </form>
+
+        <div class="card shadow-sm">
+            <div class="card-body table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Date de naissance</th>
+                            <th>Lieu de naissance</th>
+                            <th>Téléphone</th>
+                            <th>Sexe</th>
+                            <th>Consultation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr>
+                            <td>{{ patient['nomP'] }}</td>
+                            <td>{{ patient['prenomP'] }}</td>
+                            <td>{{ patient['ddnP'] }}</td>
+                            <td>{{ patient['ldnP'] }}</td>
+                            <td>{{ patient['telephoneP'] }}</td>
+                            <td>{{ patient['sexeP'] }}</td>
+                            <td>
+                                <a href="{{ url_for('medecin.liste_consultations_patient', patient_id=patient.id) }}" class="btn btn-info btn-sm">
+                                    <i class="bi bi-folder2-open"></i> Dossier
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">
+                                Aucun patient trouvé.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

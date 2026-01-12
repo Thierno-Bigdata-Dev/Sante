@@ -1,0 +1,102 @@
+<div class="sidebar-premium">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i class="bi bi-heart-pulse-fill"></i>
+    </div>
+    <span class="brand-text">SANTE.</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('medecin.dashboardMedecin') }}"
+      class="nav-link-premium {% if request.endpoint == 'medecin.dashboardMedecin' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span>Tableau de bord</span>
+    </a>
+
+    <a href="{{ url_for('medecin.liste_patients') }}"
+      class="nav-link-premium {% if request.endpoint == 'medecin.liste_patients' %}active{% endif %}">
+      <i class="bi bi-people-fill"></i>
+      <span>Mes Patients</span>
+    </a>
+
+    <a href="{{ url_for('medecin.liste_consultations') }}"
+      class="nav-link-premium {% if request.endpoint == 'medecin.liste_consultations' %}active{% endif %}">
+      <i class="bi bi-journal-medical"></i>
+      <span>Consultations</span>
+    </a>
+
+    <a href="{{ url_for('medecin.planning') }}"
+      class="nav-link-premium {% if request.endpoint == 'medecin.planning' %}active{% endif %}">
+      <i class="bi bi-calendar3"></i>
+      <span>Planning</span>
+    </a>
+
+    <div class="sidebar-divider"></div>
+
+    <a href="{{ url_for('medecin.deconnexionMedecin') }}" class="nav-link-premium logout-item">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Déconnexion</span>
+    </a>
+  </nav>
+</div>
+
+<style>
+  .sidebar-premium {
+    padding: 1.5rem;
+    height: 100vh;
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+  }
+
+  .sidebar-brand {
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--primary);
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 1.25rem;
+  }
+
+  .brand-text {
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+  }
+
+  .sidebar-divider {
+    margin: 1.5rem 0;
+    height: 1px;
+    background: #e2e8f0;
+  }
+
+  .logout-item {
+    margin-top: auto;
+    color: #e11d48 !important;
+  }
+
+  .logout-item:hover {
+    background: #fff1f2 !important;
+  }
+</style>

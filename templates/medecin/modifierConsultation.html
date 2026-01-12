@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Consultation | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body class="bg-light">
+    <div style="display: grid; grid-template-columns: 280px 1fr; min-height: 100vh;">
+        <!-- Sidebar -->
+        {% include 'medecin/sidebarMedecin.html' %}
+
+        <!-- Main Content -->
+        <main style="padding: 2.5rem;">
+            <header style="margin-bottom: 3rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                    Modifier la Consultation
+                </h1>
+                <p style="color: var(--text-muted);">Mise à jour des informations médicales.</p>
+            </header>
+
+            <div class="auth-card" style="max-width: 600px; margin: 0;">
+                <div class="card-premium">
+                    <form action="{{ url_for('medecin.modifier_consultation', id=consultation.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Symptômes</label>
+                            <textarea name="symptomes" class="form-input-premium" style="min-height: 100px;"
+                                required>{{ consultation.symptomes }}</textarea>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Diagnostic</label>
+                            <textarea name="diagnostic" class="form-input-premium" style="min-height: 100px;"
+                                required>{{ consultation.diagnostic }}</textarea>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Prescription</label>
+                            <textarea name="prescription" class="form-input-premium"
+                                style="min-height: 100px;">{{ consultation.prescription }}</textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="submit" class="btn-premium btn-primary-premium"
+                                style="background: var(--primary); color: white; flex: 1; justify-content: center;">
+                                Enregistrer les modifications
+                            </button>
+                            <a href="{{ url_for('medecin.liste_consultations_patient', patient_id=consultation.patient_id) }}"
+                                class="btn-premium btn-outline-premium" style="flex: 1; justify-content: center;">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

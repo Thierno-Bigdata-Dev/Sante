@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dossier Patient | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+    <style>
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            padding: 2.5rem;
+            background: #f1f5f9;
+        }
+
+        .fiche-container {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .vital-box {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .vital-box .value {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+        }
+
+        .vital-box .label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        {% include 'medecin/sidebarMedecin.html' %}
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header style="margin-bottom: 2rem;">
+                <nav style="margin-bottom: 1rem;">
+                    <a href="{{ url_for('medecin.liste_patients') }}"
+                        style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem;">
+                        <i class="bi bi-arrow-left"></i> Retour à la liste
+                    </a>
+                </nav>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 1.5rem;">
+                        <div
+                            style="width: 64px; height: 64px; background: white; border-radius: 16px; display: grid; place-items: center; color: var(--primary); font-size: 1.5rem; border: 1px solid #e2e8f0; font-weight: 800;">
+                            {{ patient.prenom[0] }}{{ patient.nom[0] }}
+                        </div>
+                        <div>
+                            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0;">{{
+                                patient.prenom }} {{ patient.nom }}</h1>
+                            <div style="display: flex; gap: 1rem; align-items: center; margin-top: 0.25rem;">
+                                <span class="badge-premium badge-info">ID: #{{ patient.matricule }}</span>
+                                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">
+                                    <i class="bi bi-gender-ambiguous"></i> {{ patient.sexe }} • {{
+                                    patient.date_naissance }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <a href="{{ url_for('medecin.imprimer_dossier', patient_id=patient.id) }}" target="_blank"
+                            class="btn-premium"
+                            style="background: white; border: 1px solid #e2e8f0; color: var(--text-main);">
+                            <i class="bi bi-printer"></i> Imprimer
+                        </a>
+                        <button type="button" class="btn-premium" style="background: var(--secondary); color: white;"
+                            onclick="document.getElementById('orientationModal').style.display='flex'">
+                            <i class="bi bi-arrow-right-circle"></i> Orienter vers Spécialiste
+                        </button>
+                        <a href="{{ url_for('medecin.ajouter_consultation', patient_id=patient.id) }}"
+                            class="btn-premium" style="background: var(--primary); color: white;">
+                            <i class="bi bi-plus-lg"></i> Nouvelle Consultation
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="fiche-container">
+                <!-- Main Area -->
+                <div class="card-premium" style="padding: 2rem; min-height: 600px;">
+                    <div class="tabs-premium">
+                        <a href="#" class="tab-link active" onclick="switchTab(event, 'history')">Historique Médical</a>
+                        <a href="#" class="tab-link" onclick="switchTab(event, 'infos')">Informations</a>
+                        <a href="#" class="tab-link" onclick="switchTab(event, 'docs')">Documents</a>
+                    </div>
+
+                    <!-- History Tab -->
+                    <div id="history" class="tab-content active">
+                        <div class="timeline-premium" style="margin-top: 2rem;">
+                            {% for c in consultations %}
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div
+                                    style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                        <div>
+                                            <div style="font-weight: 800; color: var(--primary); font-size: 1.1rem;">{{
+                                                c.date_fmt or c.date }}</div>
+                                            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">
+                                                Consulté par Dr. {{ c.medecin_prenom }} {{ c.medecin_nom }}</div>
+                                        </div>
+                                        <a href="{{ url_for('medecin.modifier_consultation', id=c.id) }}"
+                                            class="badge-premium badge-info" style="text-decoration: none;"><i
+                                                class="bi bi-pencil"></i> Éditer</a>
+                                    </div>
+                                    <div style="display: grid; gap: 1rem;">
+                                        <div>
+                                            <span
+                                                style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Observation</span>
+                                            <p
+                                                style="font-size: 0.95rem; color: var(--text-main); margin-top: 0.25rem;">
+                                                {{ c.symptomes }}</p>
+                                        </div>
+                                        {% if c.diagnostic %}
+                                        <div>
+                                            <span
+                                                style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Diagnostic</span>
+                                            <p
+                                                style="font-size: 1rem; color: var(--text-main); font-weight: 700; margin-top: 0.25rem;">
+                                                {{ c.diagnostic }}</p>
+                                        </div>
+                                        {% endif %}
+                                        {% if c.prescription %}
+                                        <div
+                                            style="background: #ffffff; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0; border-left: 4px solid var(--secondary);">
+                                            <span
+                                                style="font-size: 0.7rem; font-weight: 800; color: var(--secondary); text-transform: uppercase;">Prescription</span>
+                                            <p
+                                                style="font-size: 0.9rem; color: var(--text-main); margin-top: 0.25rem; font-family: inherit;">
+                                                {{ c.prescription }}</p>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div style="text-align: center; padding: 4rem;">
+                                <img src="https://illustrations.popsy.co/blue/empty-box.svg"
+                                    style="width: 150px; margin-bottom: 1rem;">
+                                <p style="color: var(--text-muted); font-weight: 600;">Aucun historique pour ce patient.
+                                </p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Infos Tab -->
+                    <div id="infos" class="tab-content">
+                        <div style="margin-top: 2rem; display: grid; gap: 2rem;">
+                            <section>
+                                <h3
+                                    style="font-size: 1rem; font-weight: 800; margin-bottom: 1rem; color: var(--text-main);">
+                                    Informations Personnelles</h3>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                                    <div>
+                                        <span
+                                            style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Adresse</span>
+                                        <p style="font-weight: 600; color: var(--text-main);">{{ patient.adresse or 'Non
+                                            renseignée' }}</p>
+                                    </div>
+                                    <div>
+                                        <span
+                                            style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Téléphone</span>
+                                        <p style="font-weight: 600; color: var(--text-main);">{{ patient.telephone or
+                                            'Non renseigné' }}</p>
+                                    </div>
+                                    <div>
+                                        <span
+                                            style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Lieu
+                                            de Naissance</span>
+                                        <p style="font-weight: 600; color: var(--text-main);">{{ patient.lieu_naissance
+                                            or 'Non renseigné' }}</p>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <!-- Docs Tab -->
+                    <!-- Docs Tab -->
+                    <div id="docs" class="tab-content">
+                        <div style="margin-top: 2rem;">
+                            <!-- Upload Form -->
+                            <div class="card-premium" style="padding: 1.5rem; margin-bottom: 2rem;">
+                                <h3
+                                    style="font-size: 1rem; font-weight: 800; margin-bottom: 1rem; color: var(--text-main);">
+                                    Ajouter un document</h3>
+                                <form action="{{ url_for('medecin.importer_document') }}" method="post"
+                                    enctype="multipart/form-data" style="display: grid; gap: 1rem;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                    <input type="hidden" name="patient_id" value="{{ patient.id }}">
+                                    <div
+                                        style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: end;">
+                                        <div>
+                                            <label
+                                                style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-muted);">Titre
+                                                du document</label>
+                                            <input type="text" name="titre" required class="form-control"
+                                                placeholder="Ex: Analyse de sang"
+                                                style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                        </div>
+                                        <div>
+                                            <label
+                                                style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-muted);">Type</label>
+                                            <select name="type_document" class="form-control"
+                                                style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                                <option value="Analyse">Analyse Laboratoire</option>
+                                                <option value="Imagerie">Imagerie / Radio</option>
+                                                <option value="Ordonnance">Ordonnance Scannée</option>
+                                                <option value="Autre">Autre Document</option>
+                                            </select>
+                                        </div>
+                                        <div style="position: relative;">
+                                            <input type="file" name="document" id="doc_upload" style="display: none;"
+                                                onchange="updateFileName(this)">
+                                            <label for="doc_upload" class="btn-premium"
+                                                style="background: white; border: 1px dashed #cbd5e1; color: var(--text-muted); cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                                <i class="bi bi-cloud-upload"></i> <span id="file_label">Choisir un
+                                                    fichier</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-premium"
+                                        style="background: var(--primary); color: white; justify-self: start;">
+                                        <i class="bi bi-check-lg"></i> Importer le document
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Documents List -->
+                            <h3
+                                style="font-size: 1rem; font-weight: 800; margin-bottom: 1rem; color: var(--text-main);">
+                                Documents du Patient</h3>
+                            {% if documents %}
+                            <div
+                                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+                                {% for doc in documents %}
+                                <div class="card-premium"
+                                    style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; transition: transform 0.2s;">
+                                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                                        <div
+                                            style="width: 40px; height: 40px; background: #eff6ff; border-radius: 8px; display: grid; place-items: center; color: var(--primary);">
+                                            {% if doc.type_document == 'Imagerie' %}
+                                            <i class="bi bi-card-image" style="font-size: 1.25rem;"></i>
+                                            {% elif doc.type_document == 'Ordonnance' %}
+                                            <i class="bi bi-file-medical" style="font-size: 1.25rem;"></i>
+                                            {% else %}
+                                            <i class="bi bi-file-text" style="font-size: 1.25rem;"></i>
+                                            {% endif %}
+                                        </div>
+                                        <span class="badge-premium badge-info">{{ doc.type_document }}</span>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">
+                                            {{ doc.titre }}</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-muted);">{{
+                                            doc.date_upload.strftime('%d/%m/%Y') }}</div>
+                                    </div>
+                                    <a href="{{ url_for('medecin.voir_document', filename=doc.filename) }}"
+                                        target="_blank" class="btn-premium"
+                                        style="background: var(--secondary); color: white; text-align: center; margin-top: auto;">
+                                        <i class="bi bi-eye"></i> Visualiser
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div
+                                style="text-align: center; padding: 4rem; border: 2px dashed #e2e8f0; border-radius: 16px;">
+                                <img src="https://illustrations.popsy.co/blue/document.svg"
+                                    style="width: 150px; margin-bottom: 1rem; opacity: 0.8;">
+                                <p style="color: var(--text-muted); font-weight: 600;">Aucun document associé à ce
+                                    patient.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <script>
+                            function updateFileName(input) {
+                                const label = document.getElementById('file_label');
+                                if (input.files && input.files.length > 0) {
+                                    label.textContent = input.files[0].name;
+                                    label.parentElement.style.borderColor = 'var(--primary)';
+                                    label.parentElement.style.color = 'var(--primary)';
+                                } else {
+                                    label.textContent = 'Choisir un fichier';
+                                }
+                            }
+                        </script>
+                    </div>
+                </div>
+
+                <!-- Sidebar Summary -->
+                <aside style="display: grid; gap: 2rem;">
+                    <div class="card-premium" style="padding: 1.5rem;">
+                        <h3
+                            style="font-size: 0.9rem; font-weight: 800; color: var(--text-main); margin-bottom: 1.25rem; text-transform: uppercase;">
+                            Sommaire Médical</h3>
+                        <div style="display: grid; gap: 1rem;">
+                            <div style="padding: 1rem; background: #fee2e2; border-radius: 12px; color: #991b1b;">
+                                <div style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">Allergies
+                                </div>
+                                <div style="font-weight: 700; font-size: 0.95rem;">Pénicilline</div>
+                            </div>
+                            <div style="padding: 1rem; background: #eff6ff; border-radius: 12px; color: #1e40af;">
+                                <div style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">Groupe
+                                    Sanguin</div>
+                                <div style="font-weight: 700; font-size: 1.25rem;">A+</div>
+                            </div>
+                            <div style="padding: 1rem; background: #f0fdf4; border-radius: 12px; color: #166534;">
+                                <div style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">Score Santé
+                                </div>
+                                <div style="font-weight: 800; font-size: 1.25rem;">{{ patient.health_score }}%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-premium" style="padding: 1.5rem;">
+                        <h3
+                            style="font-size: 0.9rem; font-weight: 800; color: var(--text-main); margin-bottom: 1.25rem; text-transform: uppercase;">
+                            Dernières Constantes</h3>
+                        <div class="vitals-grid">
+                            <div class="vital-box">
+                                <span class="label">Poids</span>
+                                <span class="value">72kg</span>
+                            </div>
+                            <div class="vital-box">
+                                <span class="label">Taille</span>
+                                <span class="value">178cm</span>
+                            </div>
+                            <div class="vital-box" style="grid-column: span 2;">
+                                <span class="label">Tension</span>
+                                <span class="value">12/8</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- Orientation Modal -->
+    <div id="orientationModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000;">
+        <div class="card-premium" style="max-width: 600px; padding: 2rem; margin: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin: 0;">Lettre
+                    d'Orientation</h3>
+                <button onclick="document.getElementById('orientationModal').style.display='none'"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <form action="{{ url_for('medecin.generer_orientation', patient_id=patient.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+                <div class="form-group-premium" style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Spécialité Cible</label>
+                    <select name="specialite_cible" class="form-input-premium" required>
+                        <option value="">Sélectionner une spécialité...</option>
+                        <option value="Cardiologue">Cardiologue</option>
+                        <option value="Dermatologue">Dermatologue</option>
+                        <option value="Pédiatre">Pédiatre</option>
+                        <option value="Gynécologue">Gynécologue</option>
+                        <option value="Ophtalmologue">Ophtalmologue</option>
+                        <option value="ORL">ORL (Oto-Rhino-Laryngologiste)</option>
+                        <option value="Neurologue">Neurologue</option>
+                        <option value="Psychiatre">Psychiatre</option>
+                        <option value="Radiologue">Radiologue</option>
+                    </select>
+                </div>
+
+                <div class="form-group-premium" style="margin-bottom: 2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Motif de
+                        l'Orientation</label>
+                    <textarea name="motif_orientation" class="form-input-premium" style="min-height: 120px;"
+                        placeholder="Décrivez la raison de l'orientation vers ce spécialiste..." required></textarea>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn-premium"
+                        style="background: var(--secondary); color: white; flex: 1; justify-content: center;">
+                        <i class="bi bi-file-earmark-pdf"></i> Générer la Lettre
+                    </button>
+                    <button type="button" onclick="document.getElementById('orientationModal').style.display='none'"
+                        class="btn-premium btn-outline-premium" style="flex: 1; justify-content: center;">
+                        Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(e, tabId) {
+            e.preventDefault();
+
+            // Update active link
+            document.querySelectorAll('.tab-link').forEach(link => link.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+
+            // Update active content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

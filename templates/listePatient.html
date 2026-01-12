@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Patients | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+    <style>
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            padding: 2.5rem;
+            background: #f8fafc;
+        }
+
+        .table-premium {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 0.5rem;
+        }
+
+        .table-premium th {
+            padding: 1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: left;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .table-premium tr td {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table-premium tr td:first-child {
+            border-left: 1px solid #f1f5f9;
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .table-premium tr td:last-child {
+            border-right: 1px solid #f1f5f9;
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .gender-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .gender-M {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .gender-F {
+            background: #fdf2f8;
+            color: #be185d;
+        }
+
+        tr:hover td {
+            background: #f8fafc !important;
+            transform: scale(1.002);
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        {% if role == "secretaire" %}
+        {% include 'secretaire/sidebarSecretaire.html' %}
+        {% elif role == "medecin" %}
+        {% include 'medecin/sidebarMedecin.html' %}
+        {% endif %}
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header
+                style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem;">
+                <div>
+                    <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem;">
+                        Base Patients
+                    </h1>
+                    <p style="color: var(--text-muted); font-weight: 600;">{{ patients|length }} patients enregistrés au
+                        total</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <form
+                        action="{{ url_for('medecin.liste_patients' if role == 'medecin' else 'secretaire.liste_patients') }}"
+                        method="GET" style="display: flex; position: relative; width: 320px;">
+                        <i class="bi bi-search"
+                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                        <input type="text" name="q" id="patientSearchInput" value="{{ query }}"
+                            placeholder="Nom, Matricule..." class="form-input-premium"
+                            style="width: 100%; margin-bottom: 0; padding-left: 2.75rem;">
+                    </form>
+                    {% if role == 'secretaire' %}
+                    <a href="{{ url_for('secretaire.ajoutPatient') }}" class="btn-premium"
+                        style="background: var(--primary); color: white;">
+                        <i class="bi bi-person-plus-fill"></i> Nouveau Patient
+                    </a>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% if query %}
+            <div style="margin-bottom: 1.5rem; color: var(--text-muted);">
+                Résultats pour : <strong>"{{ query }}"</strong>
+                <a href="{{ url_for('medecin.liste_patients' if role == 'medecin' else 'secretaire.liste_patients') }}"
+                    style="margin-left: 1rem; color: var(--primary); text-decoration: none;">Effacer</a>
+            </div>
+            {% endif %}
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div style="margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for category, message in messages %}
+                <div class="glass-panel"
+                    style="padding: 1rem; background: rgba(34, 197, 94, 0.05); border-color: rgba(34, 197, 94, 0.2); color: #166534; display: flex; align-items: center; gap: 1rem;">
+                    <i class="bi bi-info-circle"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="card-premium" style="padding: 1.5rem; overflow-x: auto;">
+                <table class="table-premium">
+                    <thead>
+                        <tr>
+                            <th>Matricule</th>
+                            <th>Patient</th>
+                            <th>Naissance</th>
+                            <th>Sexe</th>
+                            <th>Téléphone</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientTableBody">
+                        {% for patient in patients %}
+                        <tr>
+                            <td><span style="font-family: monospace; font-weight: 600; color: var(--primary);">#{{
+                                    patient.matricule }}</span></td>
+                            <td>
+                                <div style="font-weight: 600; color: var(--text-main);">{{ patient.nom }} {{
+                                    patient.prenom }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ patient.lieu_naissance }}
+                                </div>
+                            </td>
+                            <td>{{ patient.date_naissance }}</td>
+                            <td class="table-row-hover">
+                                <span class="gender-badge gender-{{ patient.sexe }}">
+                                    {{ patient.sexe }}
+                                </span>
+                            </td>
+                            <td>{{ patient.telephone }}</td>
+                            <td style="text-align: right;">
+                                <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                    <a href="{{ url_for('medecin.liste_consultations_patient', patient_id=patient.id) if role == 'medecin' else url_for('secretaire.liste_patients') }}"
+                                        class="btn-premium btn-primary-premium" title="Voir dossier">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if role == 'medecin' %}
+                                    <a href="{{ url_for('medecin.imprimer_dossier', patient_id=patient.id) }}"
+                                        target="_blank" class="btn-premium"
+                                        style="background: var(--primary); color: white;" title="Imprimer le dossier">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                                <i class="bi bi-search"
+                                    style="font-size: 2rem; display: block; margin-bottom: 1rem; opacity: 0.5;"></i>
+                                Aucun patient trouvé dans la base de données.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <!-- Pagination -->
+                {% if pagination and pagination.pages > 1 %}
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;">
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">
+                        Affichage de {{ pagination.items|length }} à {{ pagination.total }} patients
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        {% if pagination.has_prev %}
+                        <a href="{{ url_for(request.endpoint, page=pagination.prev_num) }}"
+                            class="btn-premium btn-outline-premium" style="padding: 0.5rem 1rem;">
+                            <i class="bi bi-chevron-left"></i> Précédent
+                        </a>
+                        {% endif %}
+
+                        {% if pagination.has_next %}
+                        <a href="{{ url_for(request.endpoint, page=pagination.next_num) }}"
+                            class="btn-premium btn-outline-premium" style="padding: 0.5rem 1rem;">
+                            Suivant <i class="bi bi-chevron-right"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('patientSearchInput');
+            const tableBody = document.getElementById('patientTableBody');
+            const role = "{{ role }}";
+            const apiBaseUrl = role === 'medecin' ? '/medecin/api/search_patients' : '/secretaire/api/search_patients';
+
+            let timeout = null;
+
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                timeout = setTimeout(function () {
+                    const query = searchInput.value;
+                    fetch(`${apiBaseUrl}?q=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            updateTable(data);
+                        })
+                        .catch(error => console.error('Error fetching patients:', error));
+                }, 300); // 300ms debounce
+            });
+
+            function updateTable(patients) {
+                if (patients.length === 0) {
+                    tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                        <i class="bi bi-search" style="font-size: 2rem; display: block; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        Aucun patient trouvé correspondant à votre recherche.
+                    </td>
+                </tr>`;
+                    return;
+                }
+
+                tableBody.innerHTML = patients.map(p => {
+                    const detailUrl = role === 'medecin'
+                        ? `/medecin/consultations/patient/${p.id}`
+                        : '/secretaire/listePatients';
+
+                    return `
+                <tr>
+                    <td><span style="font-family: monospace; font-weight: 600; color: var(--primary);">#${p.matricule || ''}</span></td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--text-main);">${p.nom} ${p.prenom}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">${p.lieu_naissance || ''}</div>
+                    </td>
+                    <td>${p.date_naissance || ''}</td>
+                    <td class="table-row-hover">
+                        <span class="gender-badge gender-${p.sexe}">
+                            ${p.sexe}
+                        </span>
+                    </td>
+                    <td>${p.telephone || ''}</td>
+                    <td style="text-align: right;">
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <a href="${detailUrl}" class="btn-premium btn-primary-premium" title="Voir dossier">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            ${role === 'medecin' ? `
+                            <a href="/medecin/imprimer_dossier/${p.id}" target="_blank" class="btn-premium" style="background: var(--primary); color: white;" title="Imprimer le dossier">
+                                <i class="bi bi-printer"></i>
+                            </a>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `;
+                }).join('');
+            }
+        });
+    </script>
+</body>
+
+</html>

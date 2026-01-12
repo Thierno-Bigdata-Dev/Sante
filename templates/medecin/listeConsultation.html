@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal des Consultations | Sante</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+  <style>
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      padding: 2.5rem;
+      background: #f1f5f9;
+    }
+
+    .journal-card {
+      display: grid;
+      grid-template-columns: 140px 1fr 180px;
+      gap: 2rem;
+      align-items: center;
+      background: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s;
+      margin-bottom: 1rem;
+    }
+
+    .journal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+      border-color: var(--primary-light);
+    }
+
+    .date-box {
+      text-align: center;
+      padding: 0.75rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .date-box .day {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+
+    .date-box .year {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    {% include 'medecin/sidebarMedecin.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem;">
+        <div>
+          <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem;">
+            Journal Médical
+          </h1>
+          <p style="color: var(--text-muted); font-weight: 600;">{{ consultations|length }} évènements enregistrés</p>
+        </div>
+        <a href="{{ url_for('medecin.ajouter_consultation') }}" class="btn-premium"
+          style="background: var(--primary); color: white;">
+          <i class="bi bi-plus-lg"></i> Nouvelle Consultation
+        </a>
+      </header>
+
+      <div style="display: flex; flex-direction: column;">
+        {% for c in consultations %}
+        <div class="journal-card">
+          <div class="date-box">
+            <span class="day">{{ c.date_fmt.split(' ')[0] if c.date_fmt else '?' }}</span>
+            <span class="year">{{ c.date_fmt.split(' ')[1] if c.date_fmt else 'Date' }}</span>
+          </div>
+
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin: 0;">
+                {{ c.patient_prenom }} {{ c.patient_nom }}
+              </h3>
+              <span class="badge-premium badge-info" style="font-size: 0.65rem;">DR. {{ c.medecin_nom }}</span>
+            </div>
+            <p
+              style="font-size: 0.85rem; color: var(--text-muted); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="bi bi-activity" style="color: var(--primary);"></i>
+              {{ c.symptomes[:80] }}{% if c.symptomes|length > 80 %}...{% endif %}
+            </p>
+          </div>
+
+          <div style="text-align: right;">
+            <a href="{{ url_for('medecin.liste_consultations_patient', patient_id=c.patient_id) }}" class="btn-premium"
+              style="background: white; border: 1px solid #e2e8f0; color: var(--text-main); font-size: 0.85rem; padding: 0.5rem 1rem; width: 100%;">
+              <i class="bi bi-folder2-open"></i> Dossier
+            </a>
+          </div>
+        </div>
+        {% else %}
+        <div class="card-premium"
+          style="text-align: center; padding: 5rem; border: 2px dashed #e2e8f0; background: #f8fafc;">
+          <i class="bi bi-journal-x" style="font-size: 3rem; color: #cbd5e1; display: block; margin-bottom: 1rem;"></i>
+          <p style="color: var(--text-muted); font-weight: 600;">Aucune consultation dans le journal.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </main>
+  </div>
+</body>
+
+</html>

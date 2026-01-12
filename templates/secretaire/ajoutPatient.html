@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Patient | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body class="bg-light">
+    <div style="display: grid; grid-template-columns: 280px 1fr; min-height: 100vh;">
+        <!-- Sidebar -->
+        {% include 'secretaire/sidebarSecretaire.html' %}
+
+        <!-- Main Content -->
+        <main style="padding: 2.5rem;">
+            <header style="margin-bottom: 3rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                    Admission d'un Patient
+                </h1>
+                <p style="color: var(--text-muted);">Création du dossier administratif pour une nouvelle consultation.
+                </p>
+            </header>
+
+            <div class="auth-card" style="max-width: 800px; margin: 0;">
+                <div class="card-premium">
+                    <form action="{{ url_for('secretaire.ajoutPatient') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Prénom</label>
+                                <input type="text" name="prenomPatient" class="form-input-premium"
+                                    placeholder="ex: Fatou" required>
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Nom</label>
+                                <input type="text" name="nomPatient" class="form-input-premium" placeholder="ex: Sarr"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Date de
+                                    naissance</label>
+                                <input type="date" name="date_naissancePatient" class="form-input-premium" required>
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Lieu de
+                                    naissance</label>
+                                <input type="text" name="lieu_naissancePatient" class="form-input-premium"
+                                    placeholder="ex: Dakar">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group-premium">
+                                <label
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Téléphone</label>
+                                <input type="text" name="telPatient" class="form-input-premium"
+                                    placeholder="+221 .. ... .. .." required>
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Sexe</label>
+                                <select name="sexePatient" class="form-input-premium" required>
+                                    <option value="" disabled selected>Sélectionner...</option>
+                                    <option value="M">Masculin</option>
+                                    <option value="F">Féminin</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Adresse
+                                Résidence</label>
+                            <input type="text" name="adressePatient" class="form-input-premium"
+                                placeholder="Adresse complète...">
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="submit" class="btn-premium btn-primary-premium"
+                                style="background: var(--secondary); color: white; flex: 2; justify-content: center;">
+                                <i class="bi bi-check2-circle"></i> Enregistrer le Patient
+                            </button>
+                            <a href="{{ url_for('secretaire.liste_patients') }}" class="btn-premium btn-outline-premium"
+                                style="flex: 1; justify-content: center;">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

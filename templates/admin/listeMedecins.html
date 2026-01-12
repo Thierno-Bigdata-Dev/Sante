@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Médecins | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+    <style>
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            padding: 2.5rem;
+            background: #f8fafc;
+        }
+
+        .table-premium {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 0.5rem;
+        }
+
+        .table-premium th {
+            padding: 1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: left;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .table-premium tr td {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table-premium tr td:first-child {
+            border-left: 1px solid #f1f5f9;
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .table-premium tr td:last-child {
+            border-right: 1px solid #f1f5f9;
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        {% include 'admin/sidebarAdmin.html' %}
+
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+                <div>
+                    <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                        Corps Médical
+                    </h1>
+                    <p style="color: var(--text-muted);">{{ medecins|length }} praticiens enregistrés.</p>
+                </div>
+                <a href="{{ url_for('admin.ajoutMedecin') }}" class="btn-premium btn-primary-premium"
+                    style="background: var(--primary); color: white;">
+                    <i class="bi bi-person-plus"></i> Nouveau Médecin
+                </a>
+            </header>
+
+            <div class="card-premium" style="padding: 1.5rem; overflow-x: auto;">
+                <table class="table-premium">
+                    <thead>
+                        <tr>
+                            <th>Médecin</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Adresse</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medecin in medecins %}
+                        <tr>
+                            <td>
+                                <div style="font-weight: 600; color: var(--text-main);">Dr. {{ medecin.prenom }} {{
+                                    medecin.nom }}</div>
+                            </td>
+                            <td>{{ medecin.email }}</td>
+                            <td>{{ medecin.telephone }}</td>
+                            <td>{{ medecin.adresse }}</td>
+                            <td style="text-align: right;">
+                                <form action="{{ url_for('admin.supprimer_medecin', medecin_id=medecin.id) }}"
+                                    method="POST" id="deleteForm{{ medecin.id }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                    <button type="button" class="btn-premium"
+                                        style="color: #e11d48; border: none; background: transparent; padding: 0.5rem; cursor: pointer;"
+                                        onclick="if(confirm('Supprimer ce médecin ?')) document.getElementById('deleteForm{{ medecin.id }}').submit();">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                                Aucun médecin enregistré.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

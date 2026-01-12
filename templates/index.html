@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Sante | Excellence Médicale</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body id="page-top">
+    <!-- Navigation -->
+    <nav class="glass-nav fixed-top py-3">
+        <div class="container d-flex justify-content-between align-items-center"
+            style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+            <a class="navbar-brand" href="/"
+                style="font-weight: 700; font-size: 1.5rem; color: var(--primary); text-decoration: none;">
+                SANTE<span style="color: var(--accent);">.</span>
+            </a>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    <i
+                        class="bi {% if category == 'success' %}bi-check-circle{% elif category == 'error' %}bi-exclamation-circle{% else %}bi-info-circle{% endif %}"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="nav-links d-none d-lg-flex gap-4">
+                <a href="{{ url_for('admin.connexionAdmin') }}" class="btn-premium btn-outline-premium"
+                    style="color: var(--primary); border-color: var(--primary);">Admin</a>
+                <a href="{{ url_for('secretaire.connexionSecretaire') }}" class="btn-premium btn-outline-premium"
+                    style="color: var(--secondary); border-color: var(--secondary);">Secrétariat</a>
+                <a href="{{ url_for('medecin.connexionMedecin') }}" class="btn-premium btn-primary-premium"
+                    style="background: var(--primary); color: white;">Espace Médecin</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content animate-fade">
+            <h1>L'Excellence au Service de votre <span style="color: var(--accent);">Santé</span></h1>
+            <p>Une plateforme intelligente pour une gestion hospitalière fluide, sécurisée et centrée sur le patient.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="#appointment" class="btn-premium btn-primary-premium">Prendre Rendez-vous</a>
+                <a href="#about" class="btn-premium btn-outline-premium">Nos Services</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Action Sections -->
+    <section id="about" class="section-premium">
+        <div class="container" style="max-width: 1200px; margin: 0 auto;">
+            <div class="row"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                <div class="card-premium">
+                    <i class="bi bi-heart-pulse-fill" style="font-size: 2.5rem; color: var(--primary);"></i>
+                    <h3 style="margin-top: 1.5rem;">Espace Médical</h3>
+                    <p style="color: var(--text-muted); margin: 1rem 0;">Consultez les dossiers patients, gérez les
+                        diagnostics et les prescriptions en toute simplicité.</p>
+                    <a href="{{ url_for('medecin.connexionMedecin') }}"
+                        style="color: var(--primary); font-weight: 600; text-decoration: none;">Se connecter <i
+                            class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="card-premium">
+                    <i class="bi bi-person-badge-fill" style="font-size: 2.5rem; color: var(--secondary);"></i>
+                    <h3 style="margin-top: 1.5rem;">Secrétariat</h3>
+                    <p style="color: var(--text-muted); margin: 1rem 0;">Optimisez la prise de rendez-vous et l'accueil
+                        des patients pour un service impeccable.</p>
+                    <a href="{{ url_for('secretaire.connexionSecretaire') }}"
+                        style="color: var(--secondary); font-weight: 600; text-decoration: none;">Accéder au portail <i
+                            class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="card-premium">
+                    <i class="bi bi-shield-lock-fill" style="font-size: 2.5rem; color: var(--text-main);"></i>
+                    <h3 style="margin-top: 1.5rem;">Administration</h3>
+                    <p style="color: var(--text-muted); margin: 1rem 0;">Contrôlez les accès, gérez les équipes et
+                        supervisez les indicateurs clés de performance.</p>
+                    <a href="{{ url_for('admin.connexionAdmin') }}"
+                        style="color: var(--text-main); font-weight: 600; text-decoration: none;">Gérer le système <i
+                            class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Appointment Section -->
+    <section id="appointment" class="section-premium" style="background: white;">
+        <div class="container" style="max-width: 900px; margin: 0 auto;">
+            <div class="text-center mb-5" style="text-align: center; margin-bottom: 3rem;">
+                <h2 style="font-size: 2.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 1rem;">Prendre
+                    un Rendez-vous</h2>
+                <p style="color: var(--text-muted);">Réservez votre consultation en quelques clics. Notre équipe vous
+                    recontactera rapidement.</p>
+            </div>
+
+            <div class="card-premium animate-fade-in" style="padding: 3rem;">
+                <form action="{{ url_for('public.reserver') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Nom Complet</label>
+                            <input type="text" name="nom" class="form-input-premium" placeholder="Ex: Jean Dupont"
+                                required>
+                        </div>
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Téléphone</label>
+                            <input type="tel" name="tel" class="form-input-premium" placeholder="Ex: 77 000 00 00"
+                                required>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Médecin
+                                Souhaité</label>
+                            <select name="medecin_id" class="form-input-premium" required>
+                                <option value="" disabled selected>Choisir un praticien</option>
+                                {% for m in medecins %}
+                                <option value="{{ m.id }}">Dr. {{ m.prenom }} {{ m.nom }} - {{ m.specialite or
+                                    'Généraliste' }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Date</label>
+                                <input type="date" name="date" class="form-input-premium" required>
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Heure</label>
+                                <input type="time" name="heure" class="form-input-premium" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group-premium" style="margin-bottom: 2rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Motif de la
+                            visite</label>
+                        <textarea name="motif" class="form-input-premium" style="min-height: 100px;"
+                            placeholder="Expliquez brièvement l'objet de votre rendez-vous..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-premium btn-primary-premium"
+                        style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 1rem;">
+                        <i class="bi bi-calendar-check"></i> Envoyer la demande de réservation
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: #f1f5f9; padding: 60px 20px; text-align: center;">
+        <div class="container">
+            <h2 style="font-weight: 700; color: var(--primary);">SANTE.</h2>
+            <p style="color: var(--text-muted);">Inscrit dans une démarche d'innovation médicale.</p>
+            <div style="margin-top: 2rem; border-top: 1px solid #e2e8f0; padding-top: 2rem;">
+                <p style="color: var(--text-muted); font-size: 0.9rem;">&copy; 2025 Sante Management System - Dakar
+                    Institute of Technology</p>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        .flash-container {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .flash-message {
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .flash-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .flash-info {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #dbeafe;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fixed-top {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+        }
+
+        .gap-3 {
+            gap: 1rem;
+        }
+
+        .gap-4 {
+            gap: 1.5rem;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .justify-content-center {
+            justify-content: center;
+        }
+
+        .justify-content-between {
+            justify-content: space-between;
+        }
+
+        .align-items-center {
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 991px) {
+            .d-none {
+                display: none !important;
+            }
+        }
+    </style>
+</body>
+
+</html>

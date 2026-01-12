@@ -1,4 +1,4 @@
 Flask==2.3.3
 Flask-SQLAlchemy
-pymysql==1.1.0
-Werkzeug==2.3.7
+pymysql==1.1.1
+Werkzeug==3.1.5

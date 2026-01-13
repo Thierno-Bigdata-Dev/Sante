@@ -23,6 +23,13 @@ def connexionSecretaire():
         mdp = request.form.get("mdpConnexion")
         
         try:
+            # Validation Email Format
+            from Services.auth_service import validate_email_format
+            is_valid, msg = validate_email_format(email)
+            if not is_valid:
+                flash(msg, 'error')
+                return render_template("secretaire/connexionSecretaire.html", error=msg)
+
             secretaire_dao = SecretaireDAO()
             secretaire = secretaire_dao.authenticate(email, mdp)
             print(secretaire)
@@ -85,6 +92,14 @@ def deconnexionSecretaire():
 def ajoutPatient():
     if request.method == "POST":
         try:
+            # Validation Telephone
+            telephone = request.form.get("telPatient")
+            from Services.auth_service import validate_phone_format
+            is_valid_phone, msg_phone = validate_phone_format(telephone)
+            if not is_valid_phone:
+                flash(msg_phone, 'error')
+                return render_template("secretaire/ajoutPatient.html")
+
             date_str = request.form.get("date_naissancePatient")
             date_obj = datetime.strptime(date_str, "%Y-%m-%d").date() if date_str else None
 

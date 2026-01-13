@@ -96,15 +96,22 @@
                             <td>{{ medecin.telephone }}</td>
                             <td>{{ medecin.adresse }}</td>
                             <td style="text-align: right;">
-                                <form action="{{ url_for('admin.supprimer_medecin', medecin_id=medecin.id) }}"
-                                    method="POST" id="deleteForm{{ medecin.id }}">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                                    <button type="button" class="btn-premium"
-                                        style="color: #e11d48; border: none; background: transparent; padding: 0.5rem; cursor: pointer;"
-                                        onclick="if(confirm('Supprimer ce médecin ?')) document.getElementById('deleteForm{{ medecin.id }}').submit();">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
+                                <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                                    <a href="{{ url_for('admin.modifier_medecin', medecin_id=medecin.id) }}"
+                                        class="btn-premium"
+                                        style="color: var(--primary); border: none; background: transparent; padding: 0.5rem;">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <form action="{{ url_for('admin.supprimer_medecin', medecin_id=medecin.id) }}"
+                                        method="POST" id="deleteForm{{ medecin.id }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                        <button type="button" class="btn-premium"
+                                            style="color: #e11d48; border: none; background: transparent; padding: 0.5rem; cursor: pointer;"
+                                            onclick="if(confirm('Supprimer ce médecin ?')) document.getElementById('deleteForm{{ medecin.id }}').submit();">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         {% else %}

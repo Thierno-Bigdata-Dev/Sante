@@ -22,83 +22,138 @@
 ## 📑 Table des Matières
 
 *   [À Propos](#-à-propos)
-*   [Fonctionnalités](#-fonctionnalités)
+*   [Fonctionnalités Détaillées](#-fonctionnalités-détaillées)
+*   [Guide d'Implémentation](#-guide-dimplémentation--architecture)
 *   [Démarrage Rapide](#-démarrage-rapide)
 *   [Structure du Projet](#-structure-du-projet)
+*   [Sécurité](#-sécurité-avancée)
 *   [Stack Technique](#-stack-technique)
-*   [Contribuer](#-contribuer)
-*   [Licence](#-licence)
 
 ---
 
 ## 🤔 À Propos
 
-**Sante** n'est pas juste un autre logiciel médical. C'est une réponse à la complexité des outils traditionnels. Nous avons conçu une interface **"Design First"** qui réduit la charge mentale des praticiens et améliore l'expérience patient.
-
-### Pourquoi Sante ?
-*   **Zero-Training** : Interface intuitive, aucune formation requise.
-*   **Performance** : Léger, rapide et efficace.
-*   **Esthétique** : Un design moderne qui fait plaisir à voir au quotidien.
+**Sante** est une solution complète de gestion hospitalière conçue pour réduire la charge mentale des praticiens. Elle centralise la gestion des patients, des rendez-vous et des dossiers médicaux dans une interface unifiée et esthétique.
 
 ---
 
-## Espace Utilisateur
+## ✨ Fonctionnalités Détaillées
 
-### 👨‍⚕️ Pour les Médecins
-*   **Tableau de Bord Personnel** : Vue claire sur vos consultations du jour.
-*   **Consultation Augmentée** : Saisie rapide, accès immédiat aux antécédents.
-*   **Réseau** : Module de référencement pour recommander des confrères.
+### 🛡️ Espace Administration
+Le centre de contrôle pour la gestion des ressources humaines et des accès.
+*   **Tableau de Bord** : Vue d'ensemble avec statistiques en temps réel sur le personnel.
+*   **Gestion du Personnel (CRUD)** :
+    *   **Ajout** : Création de comptes Médecins et Secrétaires avec validation stricte.
+    *   **Modification** : Mise à jour des informations (Nom, Contact, Spécialité) via des formulaires pré-remplis.
+    *   **Suppression Sécurisée** : Protection d'intégrité empêchant la suppression d'un médecin lié à des dossiers médicaux actifs.
+*   **Sécurité des Données** : Contrôle centralisé des accès et des rôles.
 
-### 👩‍💼 Pour les Secrétaires
-*   **Planning Intelligent** : Gestion des RDV en temps réel.
-*   **Gestion Patient** : Création et mise à jour des dossiers en quelques clics.
+### 👩‍💼 Espace Secrétariat
+Optimisé pour l'accueil et la gestion administrative des patients.
+*   **Gestion des Patients** : Création de dossiers numérisés, recherche rapide et mise à jour.
+*   **Planification** : Prise de rendez-vous intuitive et gestion du calendrier.
+*   **Admissions** : Enregistrement des nouvelles admissions et orientation vers les services.
+*   **Tableau de Bord** : Vue synthétique des rendez-vous du jour et des files d'attente.
 
-### 🌍 Pour les Patients
-*   **Prise de RDV simplifiée** : Accessible depuis n'importe quel appareil.
-*   **Transparence** : Informations claires sur les praticiens.
+### 👨‍⚕️ Espace Médecin
+Un environnement calme et concentré pour le soin.
+*   **Consultation Augmentée** :
+    *   Saisie des symptômes, diagnostics et prescriptions.
+    *   Accès immédiat à l'historique complet du patient.
+*   **Dossier Médical Électronique (DME)** : Consultation sécurisée des antécédents.
+*   **Statistiques Personnelles** : Suivi de l'activité (nombre de patients, types de pathologies).
+*   **Réseau** : Outils de référencement pour orienter les patients vers des confrères spécialistes.
 
-### 🔒 Sécurité & Admin
-*   **Contrôle d'accès** : Gestion fine des rôles (Admin, Médecin, Secrétaire).
-*   **Audit** : Traçabilité des actions sensibles.
-*   **Chiffrement** : Mots de passe sécurisés (Scrypt).
+---
+
+## 🛠️ Guide d'Implémentation & Architecture
+
+Cette section détaille les méthodes spécifiques utilisées pour orchestrer les fonctionnalités clés.
+
+### 1. Gestion de l'Authentification & Validation
+Le fichier `Services/auth_service.py` centralise toute la logique de validation défensive.
+*   **Méthodes Clés** :
+    *   `validate_email_format(email)` : Regex stricte pour empêcher les injections et erreurs de saisie.
+    *   `validate_phone_format(phone)` : Vérifie et formate les numéros (ex: supprime les espaces, vérifie indicatif Sénégal).
+    *   `validate_password_strength(password)` : Impose min 8 caractères, 1 Maj, 1 Min, 1 Chiffre.
+
+### 2. Mécanismes de Sécurité Critique ("Cross-Table Uniqueness")
+Pour garantir qu'un email n'est utilisé nulle part ailleurs, nous interrogeons plusieurs DAO simultanément.
+*   **Fichier** : `Controllers/adminControllers.py`
+*   **Logique Implémentée (dans `ajoutMedecin` / `modifierMedecin`)** :
+    ```python
+    if medecin_dao.get_by_email(email) or \
+       secretaire_dao.get_by_email(email) or \
+       email == current_app.config['ADMIN_EMAIL']:
+        # Blocage immédiat
+    ```
+    Cette condition composite assure le cloisonnement total des rôles.
+
+### 3. Architecture Modulaire (Pattern DAO)
+L'accès aux données est encapsulé pour maintenir le code propre et maintenable.
+*   **Classes DAO** (`DAO/medecinDAO.py`, `DAO/secretaireDAO.py`) :
+    *   `create(obj)` : Hache le mot de passe (`generate_password_hash`) et persiste l'objet.
+    *   `get_by_email(email)` : Utilisé pour l'authentification et les vérifications d'unicité.
+    *   `update(obj)` : Commit les changements effectués sur l'objet attaché à la session.
+    *   `delete(id)` : Supprime l'objet par son ID.
+
+### 4. Gestion des Erreurs & Intégrité (Suppression Sécurisée)
+Nous prévenons les "dossiers orphelins" en capturant les erreurs SQL au niveau du contrôleur.
+*   **Méthode** : `supprimer_medecin` dans `adminControllers.py`.
+*   **Exception** :
+    ```python
+    try:
+        medecin_dao.delete(id)
+    except IntegrityError:
+        # L'utilisateur reçoit un message explicatif au lieu d'une erreur 500
+        flash("Impossible de supprimer... lié à des dossiers médicaux", "error")
+    ```
+
+---
+
+## 🔒 Sécurité Avancée
+
+La plateforme intègre des standards de sécurité élevés pour protéger les données sensibles :
+
+1.  **Authentification Forte**
+    *   Mots de passe chiffrés (Hachage cryptographique).
+    *   Contrôle de complexité (8+ caractères, Maj/Min/Chiffre).
+
+2.  **Intégrité des Données**
+    *   **Unicité Globale des Emails** : Un email est unique sur toute la plateforme, empêchant les conflits de rôles (Admin/Médecin/Secrétaire).
+    *   **Contraintes de Suppression** : Impossible de supprimer accidentellement des données liées (ex: un médecin avec des consultations).
+
+3.  **Validation Stricte**
+    *   Vérification des formats de téléphone (Standards Sénégalais +221).
+    *   Validation regex des emails au niveau Backend et Frontend.
 
 ---
 
 ## 🚀 Démarrage Rapide
 
-Lancez le projet sur votre machine en moins de 2 minutes.
-
-### 1. Cloner le projet
+### 1. Installation
 ```bash
 git clone https://github.com/votre-compte/Sante.git
 cd Sante
-```
-
-### 2. Installer les dépendances
-```bash
-# Windows
 python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-
-# Linux/Mac
-python3 -m venv venv
-source venv/bin/activate
+# Windows: venv\Scripts\activate
+# Mac/Linux: source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Lancer l'application
+### 2. Configuration
+Créez un fichier `.env` (optionnel) ou configurez `config.py`. La base de données s'initialise automatiquement.
+
+### 3. Lancement
 ```bash
 python app.py
 ```
-Ouvrez votre navigateur sur `http://127.0.0.1:5000`.
+Accédez à `http://127.0.0.1:5000`.
 
-> **Note** : La base de données s'initialise automatiquement au premier lancement.
-
-### 🔑 Identifiants de Démonstration (Admin)
-*   **URL** : `/admin/connexionAdmin`
-*   **User** : `admin`
-*   **Pass** : `admin123`
+### 🔑 Comptes de Démonstration (Admin)
+*   **Login** : `admin`
+*   **Password** : `admin123`
+*(Les comptes Médecins et Secrétaires doivent être créés depuis l'interface Admin)*
 
 ---
 
@@ -106,55 +161,36 @@ Ouvrez votre navigateur sur `http://127.0.0.1:5000`.
 
 ```mermaid
 graph TD
-    A[Sante] --> B[Controllers]
-    A --> C[Modeles]
-    A --> D[templates]
-    A --> E[static]
-    B --> B1[adminControllers.py]
-    B --> B2[medecinControllers.py]
-    C --> C1[medecinModele.py]
-    C --> C2[patientModele.py]
-    D --> D1[admin/]
-    D --> D2[public/]
+    Root[Sante] --> App[app.py]
+    Root --> Config[config.py]
+    Root --> Mod[Modeles/]
+    Root --> Cont[Controllers/]
+    Root --> Views[templates/]
+    Root --> Static[static/]
+    
+    Mod --> Med[medecinModele.py]
+    Mod --> Sec[secretaireModele.py]
+    
+    Cont --> AdminC[adminControllers.py]
+    Cont --> MedC[medecinControllers.py]
+    
+    Views --> AdminV[admin/]
+    Views --> PublicV[public/]
 ```
-
-*   `Controllers/` : Routes et logique applicative.
-*   `Modeles/` : Structures de données (Classes Python).
-*   `DAO/` : Gestion de la base de données (Data Access Objects).
-*   `templates/` : Vues HTML (Jinja2).
-*   `static/` : Assets (CSS, JS, Images).
 
 ---
 
 ## 💻 Stack Technique
 
-| Composant | Technologie |
+| Layer | Technologie |
 | :--- | :--- |
-| **Backend** | Python, Flask, SQLAlchemy |
-| **Frontend** | HTML5, CSS3 (Vanilla), JavaScript |
+| **Backend** | Python 3.8+, Flask, SQLAlchemy |
+| **Frontend** | HTML5, CSS3 (Glassmorphism), JavaScript |
 | **Base de Données** | SQLite (Dev) / MySQL (Prod) |
-| **Sécurité** | CSRF, Werkzeug Security |
-
----
-
-## 🤝 Contribuer
-
-Les contributions sont ouvertes ! 
-
-1.  Forkez le projet 🍴
-2.  Créez votre branche (`git checkout -b feature/AmazingFeature`)
-3.  Commitez vos changements (`git commit -m 'Add some AmazingFeature'`)
-4.  Pushez (`git push origin feature/AmazingFeature`)
-5.  Ouvrez une Pull Request 📬
-
----
-
-## 📄 Licence
-
-Distribué sous la licence MIT. Voir `LICENSE` pour plus d'informations.
+| **Sécurité** | Werkzeug Security, CSRF Protection |
 
 ---
 
 <p align="center">
-  <i>Développé avec ❤️ par l'équipe Sante</i>
+  <i>Développé avec ❤️ pour améliorer la santé de demain.</i>
 </p>

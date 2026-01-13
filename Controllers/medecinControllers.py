@@ -41,6 +41,13 @@ def connexionMedecin():
         mdp = request.form.get("mdpConnexion")
         
         try:
+            # Validation Email Format
+            from Services.auth_service import validate_email_format
+            is_valid, msg = validate_email_format(email)
+            if not is_valid:
+                flash(msg, 'error')
+                return render_template("medecin/connexionMedecin.html", error=msg)
+
             medecin_dao = MedecinDAO()
             medecin = medecin_dao.authenticate(email, mdp)
             

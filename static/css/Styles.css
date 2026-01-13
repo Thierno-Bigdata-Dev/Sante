@@ -1,9 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
-    --primary: #1e3a8a;
-    /* Deeper blue for professional feel */
-    --primary-light: #3b82f6;
+    --primary: #047857;
+    /* Professional Green */
+    --primary-light: #10b981;
     --secondary: #0f766e;
     --accent: #10b981;
     --background: #f1f5f9;

@@ -80,16 +80,9 @@
                 </div>
             </div>
 
-            {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-            {% for category, message in messages %}
-            <div class="glass-panel"
-                style="padding: 1rem; margin-bottom: 2rem; background: rgba(26, 95, 122, 0.05); border-color: rgba(26, 95, 122, 0.2); color: var(--primary);">
-                <i class="bi bi-info-circle me-2"></i> {{ message }}
-            </div>
-            {% endfor %}
-            {% endif %}
-            {% endwith %}
+
+
+            {% include 'partials/flash_messages.html' %}
 
             <div class="card-premium">
                 <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1.5rem;">Dernières actions système</h3>

@@ -1,9 +1,11 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash, current_app, session, current_app
 from Modeles.medecinModele import Medecin
 from Modeles.secretaireModele import Secretaire
 from DAO.medecinDAO import MedecinDAO
 from DAO.secretaireDAO import SecretaireDAO
-from Services.auth_service import admin_required
+from DAO.secretaireDAO import SecretaireDAO
+from Services.auth_service import admin_required, validate_password_strength
+from sqlalchemy.exc import IntegrityError
 
 # Blueprint avec prefix
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -55,11 +57,40 @@ def ajoutMedecin():
     if request.method == "POST":
         try:
             medecin_dao = MedecinDAO()
+            
+            # Validation Email
+            email = request.form.get("emailMedecin")
+            from Services.auth_service import validate_email_format, validate_phone_format
+            is_valid_email, msg_email = validate_email_format(email)
+            if not is_valid_email:
+                flash(msg_email, 'error')
+                return render_template("admin/ajoutMedecin.html")
+            
+            # Unicité Email (Globale + Admin)
+            secretaire_dao_check = SecretaireDAO()
+            if medecin_dao.get_by_email(email) or secretaire_dao_check.get_by_email(email) or email == current_app.config['ADMIN_EMAIL']:
+                flash("Cet email est déjà associé à un compte (Médecin, Secrétaire ou Admin).", 'error')
+                return render_template("admin/ajoutMedecin.html")
+
+            # Validation Telephone
+            telephone = request.form.get("telMedecin")
+            is_valid_phone, msg_phone = validate_phone_format(telephone)
+            if not is_valid_phone:
+                flash(msg_phone, 'error')
+                return render_template("admin/ajoutMedecin.html")
+
+            # Validation Password
+            password = request.form.get("mdpMedecin")
+            is_valid, msg = validate_password_strength(password)
+            if not is_valid:
+                flash(msg, 'error')
+                return render_template("admin/ajoutMedecin.html")
+                
             medecin = Medecin(
                 prenom=request.form.get("prenomMedecin"),
                 nom=request.form.get("nomMedecin"),
                 email=request.form.get("emailMedecin"),
-                mdp=request.form.get("mdpMedecin"),
+                mdp=password,
                 adresse=request.form.get("adresseMedecin"),
                 telephone=request.form.get("telMedecin"),
                 specialite=request.form.get("specialiteMedecin", "Généraliste")
@@ -81,6 +112,69 @@ def liste_medecins():
         flash(f'Erreur: {str(e)}', 'error')
         return render_template("admin/listeMedecins.html", medecins=[])
 
+@admin_bp.route("/modifierMedecin/<int:medecin_id>", methods=["GET", "POST"])
+def modifier_medecin(medecin_id):
+    medecin_dao = MedecinDAO()
+    medecin = medecin_dao.get_by_id(medecin_id)
+    
+    if not medecin:
+        flash("Médecin introuvable.", 'error')
+        return redirect(url_for('admin.liste_medecins'))
+
+    if request.method == "POST":
+        try:
+            # Récupération données et validation
+            email = request.form.get("emailMedecin")
+            
+            # Validation Email Format
+            from Services.auth_service import validate_email_format, validate_phone_format, validate_password_strength
+            is_valid_email, msg_email = validate_email_format(email)
+            if not is_valid_email:
+                flash(msg_email, 'error')
+                return render_template("admin/modifierMedecin.html", medecin=medecin)
+
+            # Verification Unicité (Si email a changé)
+            if email != medecin.email:
+                secretaire_dao_check = SecretaireDAO()
+                if medecin_dao.get_by_email(email) or secretaire_dao_check.get_by_email(email) or email == current_app.config['ADMIN_EMAIL']:
+                    flash("Cet email est déjà pris.", 'error')
+                    return render_template("admin/modifierMedecin.html", medecin=medecin)
+
+            # Validation Téléphone
+            telephone = request.form.get("telMedecin")
+            is_valid_phone, msg_phone = validate_phone_format(telephone)
+            if not is_valid_phone:
+                flash(msg_phone, 'error')
+                return render_template("admin/modifierMedecin.html", medecin=medecin)
+
+            # Mise à jour champs
+            medecin.prenom = request.form.get("prenomMedecin")
+            medecin.nom = request.form.get("nomMedecin")
+            medecin.email = email
+            medecin.telephone = telephone
+            medecin.adresse = request.form.get("adresseMedecin")
+            medecin.specialite = request.form.get("specialiteMedecin")
+
+            # Password Check
+            pwd = request.form.get("mdpMedecin")
+            if pwd:
+                is_valid_pwd, msg_pwd = validate_password_strength(pwd)
+                if not is_valid_pwd:
+                    flash(msg_pwd, 'error')
+                    return render_template("admin/modifierMedecin.html", medecin=medecin)
+                from werkzeug.security import generate_password_hash
+                medecin.mdp = generate_password_hash(pwd)
+
+            medecin_dao.update(medecin)
+            flash("Médecin modifié avec succès.", 'success')
+            return redirect(url_for('admin.liste_medecins'))
+
+        except Exception as e:
+            flash(f"Erreur: {str(e)}", 'error')
+            
+    return render_template("admin/modifierMedecin.html", medecin=medecin)
+
+# ---------------- Supprimer Medecin ----------------
 @admin_bp.route("/supprimerMedecin/<int:medecin_id>", methods=["POST"])
 def supprimer_medecin(medecin_id):
     try:
@@ -89,6 +183,8 @@ def supprimer_medecin(medecin_id):
             flash('Médecin supprimé avec succès!', 'success')
         else:
             flash('Médecin introuvable.', 'error')
+    except IntegrityError:
+        flash('Impossible de supprimer ce médecin car il est lié à des dossiers médicaux (Consultations, Rendez-vous).', 'error')
     except Exception as e:
         flash(f'Erreur: {str(e)}', 'error')
     return redirect(url_for('admin.liste_medecins'))
@@ -99,11 +195,39 @@ def ajoutSecretaire():
     if request.method == "POST":
         try:
             secretaire_dao = SecretaireDAO()
+            
+            # Validation Email
+            email = request.form.get("emailSecretaire")
+            from Services.auth_service import validate_email_format, validate_phone_format
+            is_valid_email, msg_email = validate_email_format(email)
+            if not is_valid_email:
+                flash(msg_email, 'error')
+                return render_template("admin/ajoutSecretaire.html")
+
+            # Unicité Email (Globale + Admin)
+            medecin_dao_check = MedecinDAO()
+            if secretaire_dao.get_by_email(email) or medecin_dao_check.get_by_email(email) or email == current_app.config['ADMIN_EMAIL']:
+                flash("Cet email est déjà associé à un compte (Médecin, Secrétaire ou Admin).", 'error')
+                return render_template("admin/ajoutSecretaire.html")
+
+            # Validation Telephone
+            telephone = request.form.get("telSecretaire")
+            is_valid_phone, msg_phone = validate_phone_format(telephone)
+            if not is_valid_phone:
+                flash(msg_phone, 'error')
+                return render_template("admin/ajoutSecretaire.html")
+
+            password = request.form.get("mdpSecretaire")
+            is_valid, msg = validate_password_strength(password)
+            if not is_valid:
+                flash(msg, 'error')
+                return render_template("admin/ajoutSecretaire.html")
+
             secretaire = Secretaire(
                 prenom=request.form.get("prenomSecretaire"),
                 nom=request.form.get("nomSecretaire"),
                 email=request.form.get("emailSecretaire"),
-                mdp=request.form.get("mdpSecretaire"),
+                mdp=password,
                 adresse=request.form.get("adresseSecretaire"),
                 telephone=request.form.get("telSecretaire")
             )
@@ -124,6 +248,66 @@ def liste_secretaires():
         flash(f'Erreur: {str(e)}', 'error')
         return render_template("admin/listeSecretaires.html", secretaires=[])
 
+@admin_bp.route("/modifierSecretaire/<int:secretaire_id>", methods=["GET", "POST"])
+def modifier_secretaire(secretaire_id):
+    secretaire_dao = SecretaireDAO()
+    secretaire = secretaire_dao.get_by_id(secretaire_id)
+    
+    if not secretaire:
+        flash("Secrétaire introuvable.", 'error')
+        return redirect(url_for('admin.liste_secretaires'))
+
+    if request.method == "POST":
+        try:
+            email = request.form.get("emailSecretaire")
+            
+            # Validation Email Format
+            from Services.auth_service import validate_email_format, validate_phone_format, validate_password_strength
+            is_valid_email, msg_email = validate_email_format(email)
+            if not is_valid_email:
+                flash(msg_email, 'error')
+                return render_template("admin/modifierSecretaire.html", secretaire=secretaire)
+
+            # Verification Unicité (Si email a changé)
+            if email != secretaire.email:
+                medecin_dao_check = MedecinDAO()
+                if secretaire_dao.get_by_email(email) or medecin_dao_check.get_by_email(email) or email == current_app.config['ADMIN_EMAIL']:
+                    flash("Cet email est déjà pris.", 'error')
+                    return render_template("admin/modifierSecretaire.html", secretaire=secretaire)
+
+            # Validation Téléphone
+            telephone = request.form.get("telSecretaire")
+            is_valid_phone, msg_phone = validate_phone_format(telephone)
+            if not is_valid_phone:
+                flash(msg_phone, 'error')
+                return render_template("admin/modifierSecretaire.html", secretaire=secretaire)
+
+            # Mise à jour champs
+            secretaire.prenom = request.form.get("prenomSecretaire")
+            secretaire.nom = request.form.get("nomSecretaire")
+            secretaire.email = email
+            secretaire.telephone = telephone
+            secretaire.adresse = request.form.get("adresseSecretaire")
+
+            # Password Check
+            pwd = request.form.get("mdpSecretaire")
+            if pwd:
+                is_valid_pwd, msg_pwd = validate_password_strength(pwd)
+                if not is_valid_pwd:
+                    flash(msg_pwd, 'error')
+                    return render_template("admin/modifierSecretaire.html", secretaire=secretaire)
+                from werkzeug.security import generate_password_hash
+                secretaire.mdp = generate_password_hash(pwd) # Note: Secretaire uses set_password usually? Checking model.
+
+            secretaire_dao.update(secretaire)
+            flash("Secrétaire modifié(e) avec succès.", 'success')
+            return redirect(url_for('admin.liste_secretaires'))
+
+        except Exception as e:
+            flash(f"Erreur: {str(e)}", 'error')
+            
+    return render_template("admin/modifierSecretaire.html", secretaire=secretaire)
+
 @admin_bp.route("/supprimerSecretaire/<int:secretaire_id>", methods=["POST"])
 def supprimer_secretaire(secretaire_id):
     try:
@@ -132,6 +316,8 @@ def supprimer_secretaire(secretaire_id):
             flash('Secrétaire supprimé(e) avec succès!', 'success')
         else:
             flash('Secrétaire introuvable.', 'error')
+    except IntegrityError:
+        flash('Impossible de supprimer ce secrétaire car il est lié à des enregistrements système.', 'error')
     except Exception as e:
         flash(f'Erreur: {str(e)}', 'error')
     return redirect(url_for('admin.liste_secretaires'))

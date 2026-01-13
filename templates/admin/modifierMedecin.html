@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Médecin | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body class="bg-light">
+    <div style="display: grid; grid-template-columns: 280px 1fr; min-height: 100vh;">
+        <!-- Sidebar -->
+        {% include 'admin/sidebarAdmin.html' %}
+
+        <!-- Main Content -->
+        <main style="padding: 2.5rem;">
+            <header style="margin-bottom: 3rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                    Modifier Médecin
+                </h1>
+                <p style="color: var(--text-muted);">Mise à jour des informations du praticien.</p>
+            </header>
+
+            <div class="auth-card" style="max-width: 800px; margin: 0;">
+                <div class="card-premium">
+                    {% include 'partials/flash_messages.html' %}
+                    <form action="{{ url_for('admin.modifier_medecin', medecin_id=medecin.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Prénom</label>
+                                <input type="text" name="prenomMedecin" class="form-input-premium"
+                                    value="{{ medecin.prenom }}" required>
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Nom</label>
+                                <input type="text" name="nomMedecin" class="form-input-premium"
+                                    value="{{ medecin.nom }}" required>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Email
+                                    Professionnel</label>
+                                <input type="email" name="emailMedecin" class="form-input-premium"
+                                    value="{{ medecin.email }}" required
+                                    pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                                    title="Veuillez entrer une adresse email valide">
+                            </div>
+                            <div class="form-group-premium">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Mot de passe
+                                    (Optionnel)</label>
+                                <input type="password" name="mdpMedecin" class="form-input-premium"
+                                    placeholder="Laisser vide pour conserver l'actuel" minlength="8"
+                                    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                                    title="Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre">
+                            </div>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Téléphone</label>
+                            <input type="tel" name="telMedecin" class="form-input-premium"
+                                value="{{ medecin.telephone }}" required
+                                pattern="^(\+221|00221)?\s?(7[05678]|3[03])\s?[0-9]{3}\s?[0-9]{2}\s?[0-9]{2}$"
+                                title="Format accepté: +221 77 123 45 67">
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Spécialité</label>
+                            <select name="specialiteMedecin" class="form-input-premium" required>
+                                <option value="Généraliste" {% if medecin.specialite=='Généraliste' %}selected{% endif
+                                    %}>Généraliste</option>
+                                <option value="Cardiologue" {% if medecin.specialite=='Cardiologue' %}selected{% endif
+                                    %}>Cardiologue</option>
+                                <option value="Dermatologue" {% if medecin.specialite=='Dermatologue' %}selected{% endif
+                                    %}>Dermatologue</option>
+                                <option value="Pédiatre" {% if medecin.specialite=='Pédiatre' %}selected{% endif %}>
+                                    Pédiatre</option>
+                                <option value="Gynécologue" {% if medecin.specialite=='Gynécologue' %}selected{% endif
+                                    %}>Gynécologue</option>
+                                <option value="Ophtalmologue" {% if medecin.specialite=='Ophtalmologue' %}selected{%
+                                    endif %}>Ophtalmologue</option>
+                                <option value="ORL" {% if medecin.specialite=='ORL' %}selected{% endif %}>ORL</option>
+                                <option value="Neurologue" {% if medecin.specialite=='Neurologue' %}selected{% endif %}>
+                                    Neurologue</option>
+                                <option value="Psychiatre" {% if medecin.specialite=='Psychiatre' %}selected{% endif %}>
+                                    Psychiatre</option>
+                                <option value="Radiologue" {% if medecin.specialite=='Radiologue' %}selected{% endif %}>
+                                    Radiologue</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Adresse</label>
+                            <textarea name="adresseMedecin" class="form-input-premium" style="min-height: 80px;"
+                                placeholder="Adresse complète...">{{ medecin.adresse }}</textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="submit" class="btn-premium btn-primary-premium"
+                                style="background: var(--primary); color: white; flex: 2; justify-content: center;">
+                                <i class="bi bi-save"></i> Enregistrer les modifications
+                            </button>
+                            <a href="{{ url_for('admin.liste_medecins') }}" class="btn-premium btn-outline-premium"
+                                style="flex: 1; justify-content: center;">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

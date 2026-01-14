@@ -38,8 +38,8 @@
                                 <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Patient</label>
                                 {% if patient %}
                                 <input type="text" class="form-input-premium"
-                                    value="{{ patient.prenom }} {{ patient.nom }}" readonly
-                                    style="background: #f1f5f9;">
+                                    value="{{ patient.prenom }} {{ patient.nom }} ({{ patient.matricule or 'Sans Matricule' }})"
+                                    readonly style="background: #f1f5f9;">
                                 <input type="hidden" name="patient_id" value="{{ patient.id }}">
                                 {% else %}
                                 <input type="number" name="patient_id" class="form-input-premium"
@@ -47,9 +47,10 @@
                                 {% endif %}
                             </div>
                             <div class="form-group-premium">
-                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Date</label>
-                                <input type="date" name="date" class="form-input-premium" value="{{ today_str }}"
-                                    required>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Date et
+                                    Heure</label>
+                                <input type="datetime-local" name="date" class="form-input-premium"
+                                    value="{{ today_str }}" max="{{ max_date }}" min="{{ min_date }}" required>
                             </div>
                         </div>
 

@@ -159,29 +159,46 @@
                             <td><span style="font-family: monospace; font-weight: 600; color: var(--primary);">#{{
                                     patient.matricule }}</span></td>
                             <td>
-                                <div style="font-weight: 600; color: var(--text-main);">{{ patient.nom }} {{
-                                    patient.prenom }}</div>
-                                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ patient.lieu_naissance }}
+                                <div style="display: flex; align-items: center;">
+                                    <div class="patient-avatar-small">
+                                        {{ patient.prenom[0] }}{{ patient.nom[0] }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-main);">{{ patient.nom }} {{
+                                            patient.prenom }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{
+                                            patient.lieu_naissance }}
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                             <td>{{ patient.date_naissance }}</td>
                             <td class="table-row-hover">
                                 <span class="gender-badge gender-{{ patient.sexe }}">
+                                    {% if patient.sexe == 'M' %}<i class="bi bi-gender-male"></i>{% endif %}
+                                    {% if patient.sexe == 'F' %}<i class="bi bi-gender-female"></i>{% endif %}
                                     {{ patient.sexe }}
                                 </span>
                             </td>
                             <td>{{ patient.telephone }}</td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                                    <a href="{{ url_for('medecin.liste_consultations_patient', patient_id=patient.id) if role == 'medecin' else url_for('secretaire.liste_patients') }}"
-                                        class="btn-premium btn-primary-premium" title="Voir dossier">
-                                        <i class="bi bi-eye"></i>
+                                    {% if role == 'secretaire' %}
+                                    <a href="{{ url_for('secretaire.modifier_patient', id=patient.id) }}"
+                                        class="btn-action-soft btn-action-edit" title="Modifier Patient">
+                                        <i class="bi bi-pencil-fill" style="font-size: 0.9rem;"></i>
                                     </a>
+                                    {% endif %}
+
                                     {% if role == 'medecin' %}
+                                    <a href="{{ url_for('medecin.liste_consultations_patient', patient_id=patient.id) }}"
+                                        class="btn-action-soft btn-action-view" title="Voir dossier">
+                                        <i class="bi bi-eye-fill" style="font-size: 0.9rem;"></i>
+                                    </a>
                                     <a href="{{ url_for('medecin.imprimer_dossier', patient_id=patient.id) }}"
-                                        target="_blank" class="btn-premium"
-                                        style="background: var(--primary); color: white;" title="Imprimer le dossier">
-                                        <i class="bi bi-printer"></i>
+                                        target="_blank" class="btn-action-soft btn-action-print"
+                                        title="Imprimer le dossier">
+                                        <i class="bi bi-printer-fill" style="font-size: 0.9rem;"></i>
                                     </a>
                                     {% endif %}
                                 </div>
@@ -264,28 +281,44 @@
                         ? `/medecin/consultations/patient/${p.id}`
                         : '/secretaire/listePatients';
 
+                    const initials = (p.prenom.charAt(0) + p.nom.charAt(0)).toUpperCase();
+                    const genderIcon = p.sexe === 'M' ? '<i class="bi bi-gender-male"></i>' : (p.sexe === 'F' ? '<i class="bi bi-gender-female"></i>' : '');
+
                     return `
                 <tr>
                     <td><span style="font-family: monospace; font-weight: 600; color: var(--primary);">#${p.matricule || ''}</span></td>
                     <td>
-                        <div style="font-weight: 600; color: var(--text-main);">${p.nom} ${p.prenom}</div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);">${p.lieu_naissance || ''}</div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="patient-avatar-small">
+                                ${initials}
+                            </div>
+                            <div>
+                                <div style="font-weight: 700; color: var(--text-main);">${p.nom} ${p.prenom}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">${p.lieu_naissance || ''}</div>
+                            </div>
+                        </div>
                     </td>
                     <td>${p.date_naissance || ''}</td>
                     <td class="table-row-hover">
                         <span class="gender-badge gender-${p.sexe}">
-                            ${p.sexe}
+                            ${genderIcon} ${p.sexe}
                         </span>
                     </td>
                     <td>${p.telephone || ''}</td>
                     <td style="text-align: right;">
                         <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                            <a href="${detailUrl}" class="btn-premium btn-primary-premium" title="Voir dossier">
-                                <i class="bi bi-eye"></i>
+                            ${role === 'secretaire' ? `
+                            <a href="/secretaire/modifier_patient/${p.id}" class="btn-action-soft btn-action-edit" title="Modifier Patient">
+                                <i class="bi bi-pencil-fill" style="font-size: 0.9rem;"></i>
                             </a>
+                            ` : ''}
+
                             ${role === 'medecin' ? `
-                            <a href="/medecin/imprimer_dossier/${p.id}" target="_blank" class="btn-premium" style="background: var(--primary); color: white;" title="Imprimer le dossier">
-                                <i class="bi bi-printer"></i>
+                            <a href="${detailUrl}" class="btn-action-soft btn-action-view" title="Voir dossier">
+                                <i class="bi bi-eye-fill" style="font-size: 0.9rem;"></i>
+                            </a>
+                            <a href="/medecin/imprimer_dossier/${p.id}" target="_blank" class="btn-action-soft btn-action-print" title="Imprimer le dossier">
+                                <i class="bi bi-printer-fill" style="font-size: 0.9rem;"></i>
                             </a>
                             ` : ''}
                         </div>

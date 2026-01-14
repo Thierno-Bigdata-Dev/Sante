@@ -31,6 +31,12 @@
       <span>Planning</span>
     </a>
 
+    <a href="{{ url_for('medecin.modifier_profil') }}"
+      class="nav-link-premium {% if request.endpoint == 'medecin.modifier_profil' %}active{% endif %}">
+      <i class="bi bi-person-circle"></i>
+      <span>Mon Profil</span>
+    </a>
+
     <div class="sidebar-divider"></div>
 
     <a href="{{ url_for('medecin.deconnexionMedecin') }}" class="nav-link-premium logout-item">

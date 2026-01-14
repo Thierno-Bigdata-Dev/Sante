@@ -28,6 +28,10 @@ def create_app(config_name='default'):
     def internal_server_error(e):
         return render_template('500.html'), 500
 
+    @app.route('/favicon.ico')
+    def favicon():
+        return "", 204
+
     @app.route("/")
     def index():
         from DAO.medecinDAO import MedecinDAO

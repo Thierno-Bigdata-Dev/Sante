@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Rendez-vous | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body class="bg-light">
+    <div style="display: grid; grid-template-columns: 280px 1fr; min-height: 100vh;">
+        <!-- Sidebar -->
+        {% include 'secretaire/sidebarSecretaire.html' %}
+
+        <!-- Main Content -->
+        <main style="padding: 2.5rem;">
+            <header style="margin-bottom: 3rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                    Modifier Rendez-vous
+                </h1>
+                <p style="color: var(--text-muted);">Reprogrammation ou modification des détails.</p>
+            </header>
+
+            <div class="auth-card" style="max-width: 600px; margin: 0;">
+                <div class="card-premium">
+                    <form action="{{ url_for('secretaire.modifier_rendezvous', id=rv.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+                        <div class="form-group-premium" style="margin-bottom: 1.25rem;">
+                            <label
+                                style="display: block; margin-bottom: 0.5rem; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Patient</label>
+                            <input type="text" class="form-input-premium"
+                                value="{{ rv.patient.prenom }} {{ rv.patient.nom }}" disabled
+                                style="background: #f1f5f9; color: #64748b;">
+                        </div>
+
+                        <div class="form-group-premium" style="margin-bottom: 1.25rem;">
+                            <label
+                                style="display: block; margin-bottom: 0.5rem; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Médecin
+                                Traitant</label>
+                            <select name="medecin_id" class="form-input-premium" required>
+                                {% for m in medecins %}
+                                <option value="{{ m.id }}" {% if m.id==rv.medecin_id %}selected{% endif %}>Dr. {{
+                                    m.prenom }} {{ m.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group-premium" style="margin-bottom: 1.25rem;">
+                            <label
+                                style="display: block; margin-bottom: 0.5rem; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Date
+                                & Horaire</label>
+                            <input type="datetime-local" name="date_heure" class="form-input-premium"
+                                value="{{ date_value }}" required>
+                        </div>
+
+                        <div class="form-group-premium" style="margin-bottom: 2rem;">
+                            <label
+                                style="display: block; margin-bottom: 0.5rem; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Motif
+                                de visite</label>
+                            <input type="text" name="motif" class="form-input-premium" value="{{ rv.motif }}">
+                        </div>
+
+                        <div style="display: flex; gap: 1rem;">
+                            <button type="submit" class="btn-premium"
+                                style="flex: 2; background: var(--secondary); color: white; justify-content: center; padding: 1rem; font-weight: 800; border: none;">
+                                <i class="bi bi-check2-circle"></i> Enregistrer
+                            </button>
+                            <a href="{{ url_for('secretaire.planning') }}" class="btn-premium btn-outline-premium"
+                                style="flex: 1; justify-content: center;">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

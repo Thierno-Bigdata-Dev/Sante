@@ -1,12 +1,30 @@
 {% with messages = get_flashed_messages(with_categories=true) %}
 {% if messages %}
-{% for category, message in messages %}
-<div class="animate-fade" style="margin-bottom: 1.5rem; padding: 1rem; border-radius: 8px; font-weight: 500;
-                        {% if category == 'error' %} background: #fef2f2; color: #ef4444; border: 1px solid #fee2e2;
-                        {% elif category == 'success' %} background: #f0fdf4; color: #22c55e; border: 1px solid #dcfce7;
-                        {% else %} background: #eff6ff; color: #3b82f6; border: 1px solid #dbeafe; {% endif %}">
-    {{ message }}
+<div id="flash-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 400px;">
+    {% for category, message in messages %}
+    <div class="flash-message animate-fade" style="margin-bottom: 1rem; padding: 1rem; border-radius: 12px; font-weight: 500; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+                            {% if category == 'error' %} background: #fef2f2; color: #ef4444; border: 1px solid #fee2e2;
+                            {% elif category == 'success' %} background: #f0fdf4; color: #166534; border: 1px solid #dcfce7;
+                            {% else %} background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; {% endif %}">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            {% if category == 'success' %}<i class="bi bi-check-circle-fill"></i>
+            {% elif category == 'error' %}<i class="bi bi-exclamation-circle-fill"></i>
+            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+            {{ message }}
+        </div>
+    </div>
+    {% endfor %}
 </div>
-{% endfor %}
+<script>
+    setTimeout(() => {
+        const flashes = document.querySelectorAll('.flash-message');
+        flashes.forEach(f => {
+            f.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            f.style.opacity = '0';
+            f.style.transform = 'translateX(20px)';
+            setTimeout(() => f.remove(), 500);
+        });
+    }, 4000); // 4 seconds
+</script>
 {% endif %}
 {% endwith %}

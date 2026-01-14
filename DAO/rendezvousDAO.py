@@ -35,6 +35,10 @@ class RendezVousDAO:
             return True
         return False
 
+    def update(self, rv):
+        db.session.commit()
+        return rv
+
     def delete(self, rv_id):
         rv = self.get_by_id(rv_id)
         if rv:
@@ -42,3 +46,14 @@ class RendezVousDAO:
             db.session.commit()
             return True
         return False
+        return False
+
+    def count_today_for_medecin(self, medecin_id):
+        today = datetime.now().date()
+        return RendezVous.query.filter(
+            RendezVous.medecin_id == medecin_id,
+            db.func.date(RendezVous.date_heure) == today
+        ).count()
+
+    def count_pending(self):
+        return RendezVous.query.filter_by(statut='En attente').count()

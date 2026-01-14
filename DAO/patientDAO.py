@@ -1,5 +1,7 @@
 from extensions import db
 from Modeles.patients import Patient
+from datetime import datetime
+from sqlalchemy import func
 
 class PatientDAO:
     def create(self, patient):
@@ -42,3 +44,13 @@ class PatientDAO:
             db.session.commit()
             return True
         return False
+
+    def count_all(self):
+        return Patient.query.count()
+
+    def count_created_today(self):
+        today = datetime.now().date()
+        return Patient.query.filter(db.func.date(Patient.date_creation) == today).count()
+
+    def get_recent(self, limit=5):
+        return Patient.query.order_by(Patient.date_creation.desc()).limit(limit).all()

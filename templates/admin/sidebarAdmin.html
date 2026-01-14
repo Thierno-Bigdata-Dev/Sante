@@ -26,6 +26,12 @@
             <i class="bi bi-person-lines-fill"></i> Secrétaires
         </a>
 
+        <a href="{{ url_for('admin.liste_admins') }}"
+            style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border-radius: 12px; text-decoration: none; color: white; transition: all 0.2s;
+           {% if request.endpoint == 'admin.liste_admins' %} background: rgba(255,255,255,0.1); font-weight: 600; {% endif %}" class="nav-link-premium">
+            <i class="bi bi-shield-check"></i> Admins
+        </a>
+
         <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
             <a href="{{ url_for('admin.deconnexionAdmin') }}"
                 style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border-radius: 12px; text-decoration: none; color: #fda4af; transition: all 0.2s;"

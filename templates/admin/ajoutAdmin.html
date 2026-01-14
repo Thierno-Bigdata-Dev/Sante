@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter Admin | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body class="bg-light">
+    <div style="display: grid; grid-template-columns: 280px 1fr; min-height: 100vh;">
+        <!-- Sidebar -->
+        {% include 'admin/sidebarAdmin.html' %}
+
+        <!-- Main Content -->
+        <main style="padding: 2.5rem;">
+            <header style="margin-bottom: 3rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                    Nouveau Superviseur
+                </h1>
+                <p style="color: var(--text-muted);">Création d'un accès administrateur.</p>
+            </header>
+
+            <div class="auth-card" style="max-width: 600px; margin: 0;">
+                <div class="card-premium">
+                    {% include 'partials/flash_messages.html' %}
+                    <form action="{{ url_for('admin.ajoutAdmin') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Nom
+                                d'utilisateur</label>
+                            <input type="text" name="usernameAdmin" class="form-input-premium" required>
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Email
+                                Professionnel</label>
+                            <input type="email" name="emailAdmin" class="form-input-premium" required
+                                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                                title="Veuillez entrer une adresse email valide">
+                        </div>
+
+                        <div class="form-group-premium">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Mot de passe</label>
+                            <input type="password" name="mdpAdmin" class="form-input-premium" required minlength="8"
+                                pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                                title="Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre">
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="submit" class="btn-premium btn-primary-premium"
+                                style="background: var(--primary); color: white; flex: 2; justify-content: center;">
+                                <i class="bi bi-shield-lock-fill"></i> Créer Admin
+                            </button>
+                            <a href="{{ url_for('admin.liste_admins') }}" class="btn-premium btn-outline-premium"
+                                style="flex: 1; justify-content: center;">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

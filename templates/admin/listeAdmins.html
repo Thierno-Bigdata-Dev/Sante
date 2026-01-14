@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste Admins | Sante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/Styles.css')}}">
+</head>
+
+<body class="bg-light">
+    <div style="display: grid; grid-template-columns: 280px 1fr; min-height: 100vh;">
+        <!-- Sidebar -->
+        {% include 'admin/sidebarAdmin.html' %}
+
+        <!-- Main Content -->
+        <main style="padding: 2.5rem;">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+                <div>
+                    <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                        Administrateurs
+                    </h1>
+                    <p style="color: var(--text-muted);">Gestion des accès superviseurs.</p>
+                </div>
+                <a href="{{ url_for('admin.ajoutAdmin') }}" class="btn-premium btn-primary-premium"
+                    style="background: var(--primary); color: white;">
+                    <i class="bi bi-plus-lg"></i> Nouvel Admin
+                </a>
+            </header>
+
+            <div class="card-premium">
+                {% include 'partials/flash_messages.html' %}
+
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--bg-light);">
+                            <th style="text-align: left; padding: 1rem; color: var(--text-muted);">ID</th>
+                            <th style="text-align: left; padding: 1rem; color: var(--text-muted);">Utilisateur</th>
+                            <th style="text-align: left; padding: 1rem; color: var(--text-muted);">Email</th>
+                            <th style="text-align: left; padding: 1rem; color: var(--text-muted);">Date Création</th>
+                            <th style="text-align: right; padding: 1rem; color: var(--text-muted);">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for admin in admins %}
+                        <tr style="border-bottom: 1px solid var(--bg-light);">
+                            <td style="padding: 1rem;">#{{ admin.id }}</td>
+                            <td style="padding: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div
+                                        style="width: 32px; height: 32px; background: rgba(37, 99, 235, 0.1); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-shield-check"></i>
+                                    </div>
+                                    <span style="font-weight: 500;">{{ admin.username }}</span>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem;">{{ admin.email }}</td>
+                            <td style="padding: 1rem;">{{ admin.date_creation }}</td>
+                            <td style="text-align: right; padding: 1rem;">
+                                {% if session.get('admin_id') != admin.id %}
+                                <form action="{{ url_for('admin.supprimer_admin', admin_id=admin.id) }}" method="POST"
+                                    onsubmit="return confirm('Souhaitez-vous vraiment supprimer cet administrateur ?');"
+                                    style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                    <button type="submit" class="btn-premium"
+                                        style="color: #e11d48; border: none; background: transparent; padding: 0.5rem; cursor: pointer;">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span style="color: var(--text-muted); font-size: 0.875rem;">(Vous)</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                                Aucun administrateur trouvé.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

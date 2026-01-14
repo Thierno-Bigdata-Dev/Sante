@@ -45,7 +45,8 @@
                             <div class="form-group-premium">
                                 <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Date de
                                     naissance</label>
-                                <input type="date" name="date_naissancePatient" class="form-input-premium" required>
+                                <input type="date" name="date_naissancePatient" class="form-input-premium" required
+                                    max="{{ current_date }}" min="{{ min_date }}">
                             </div>
                             <div class="form-group-premium">
                                 <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Lieu de

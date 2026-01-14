@@ -1,10 +1,11 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, current_app, session, current_app
 from Modeles.medecinModele import Medecin
 from Modeles.secretaireModele import Secretaire
+from Modeles.adminModele import Admin
 from DAO.medecinDAO import MedecinDAO
 from DAO.secretaireDAO import SecretaireDAO
-from DAO.secretaireDAO import SecretaireDAO
-from Services.auth_service import admin_required, validate_password_strength
+from DAO.adminDAO import AdminDAO
+from Services.auth_service import admin_required, validate_password_strength, validate_email_format, validate_phone_format
 from sqlalchemy.exc import IntegrityError
 
 # Blueprint avec prefix
@@ -13,14 +14,29 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 # ---------------- Authentification ----------------
 @admin_bp.route("/connexionAdmin", methods=["GET", "POST"])
 def connexionAdmin():
+    # Bootstrap: Create initial admin if table is empty
+    admin_dao = AdminDAO()
+    if not admin_dao.get_all():
+        initial_user = current_app.config['ADMIN_USER']
+        initial_pass = current_app.config['ADMIN_PASSWORD']
+        initial_email = current_app.config['ADMIN_EMAIL']
+        
+        # Check if email is already taken by a doctor/secretary (Edge case but safe)
+        if not MedecinDAO().get_by_email(initial_email) and not SecretaireDAO().get_by_email(initial_email):
+            new_admin = Admin(username=initial_user, email=initial_email, mdp=initial_pass)
+            admin_dao.create(new_admin)
+            print(f"BOOTSTRAP: Admin '{initial_user}' created from config.")
+
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
         
-        if username == current_app.config['ADMIN_USER'] and \
-           password == current_app.config['ADMIN_PASSWORD']:
+        admin = admin_dao.authenticate(username, password)
+        
+        if admin:
             session['role'] = 'admin'
-            session['admin_nom'] = 'Administrateur'
+            session['admin_id'] = admin.id
+            session['admin_nom'] = admin.username
             flash('Connexion admin réussie!', 'success')
             return redirect(url_for('admin.dashboard_admin'))
         else:
@@ -321,3 +337,67 @@ def supprimer_secretaire(secretaire_id):
     except Exception as e:
         flash(f'Erreur: {str(e)}', 'error')
     return redirect(url_for('admin.liste_secretaires'))
+
+# ---------------- Gestion des Administrateurs ----------------
+@admin_bp.route("/ajoutAdmin", methods=["GET", "POST"])
+@admin_required
+def ajoutAdmin():
+    if request.method == "POST":
+        try:
+            username = request.form.get("usernameAdmin")
+            email = request.form.get("emailAdmin")
+            password = request.form.get("mdpAdmin")
+
+            # Validations
+            is_valid_email, msg_email = validate_email_format(email)
+            if not is_valid_email:
+                flash(msg_email, 'error')
+                return render_template("admin/ajoutAdmin.html")
+
+            is_valid_pwd, msg_pwd = validate_password_strength(password)
+            if not is_valid_pwd:
+                flash(msg_pwd, 'error')
+                return render_template("admin/ajoutAdmin.html")
+
+            # Check Uniqueness (Global)
+            admin_dao = AdminDAO()
+            if admin_dao.get_by_email(email) or MedecinDAO().get_by_email(email) or SecretaireDAO().get_by_email(email):
+                flash("Cet email est déjà utilisé.", 'error')
+                return render_template("admin/ajoutAdmin.html")
+
+            if admin_dao.get_by_username(username):
+                flash("Ce nom d'utilisateur est déjà pris.", 'error')
+                return render_template("admin/ajoutAdmin.html")
+
+            # Creation
+            new_admin = Admin(username=username, email=email, mdp=password)
+            admin_dao.create(new_admin)
+            flash("Nouvel administrateur créé avec succès.", 'success')
+            return redirect(url_for('admin.liste_admins'))
+
+        except Exception as e:
+            flash(f"Erreur: {str(e)}", 'error')
+
+    return render_template("admin/ajoutAdmin.html")
+
+@admin_bp.route("/listeAdmins")
+@admin_required
+def liste_admins():
+    admin_dao = AdminDAO()
+    admins = admin_dao.get_all()
+    return render_template("admin/listeAdmins.html", admins=admins)
+
+@admin_bp.route("/supprimerAdmin/<int:admin_id>", methods=["POST"])
+@admin_required
+def supprimer_admin(admin_id):
+    # Prevent self-deletion
+    if session.get('admin_id') == admin_id:
+        flash("Vous ne pouvez pas supprimer votre propre compte.", 'error')
+        return redirect(url_for('admin.liste_admins'))
+        
+    admin_dao = AdminDAO()
+    if admin_dao.delete(admin_id):
+        flash("Administrateur supprimé.", 'success')
+    else:
+        flash("Erreur lors de la suppression.", 'error')
+    return redirect(url_for('admin.liste_admins'))
